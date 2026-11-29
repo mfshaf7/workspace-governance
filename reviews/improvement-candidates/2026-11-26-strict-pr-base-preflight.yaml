@@ -1,0 +1,46 @@
+schema_version: 1
+id: 2026-11-26-strict-pr-base-preflight
+title: Check strict branch freshness before certifying a pull request for merge
+recorded_on: '2026-11-26'
+owner_repo: operator-orchestration-service
+summary: 'The Console offered Merge Source for Broker PR #433 after source checks
+  and review passed. GitHub rejected the merge because the branch is behind protected
+  main.'
+regression_of: null
+status: triaged
+source_type: review
+scope:
+  related_repos:
+  - governance-operations-console
+  related_products: []
+  related_components: []
+  change_classes:
+  - source-behavior
+signals:
+- id: late-root-cause-discovery
+  title: A simpler prerequisite, permission, environment, or contract check was proven
+    only after deeper analysis had already expanded.
+  trigger: late-root-cause-discovery
+  failure_classes:
+  - diagnostic-ordering-miss
+  finding: The readiness check treated a matching test merge tree as enough to offer
+    Merge Source. The GitHub rules also required the branch to include the current
+    protected base. The publisher originally treated inherited upstream commits as
+    new commits that needed Gary attribution.
+  source_refs:
+  - https://github.com/mfshaf7/operator-orchestration-service/pull/433
+  - https://github.com/mfshaf7/operator-orchestration-service/pull/434
+resolution:
+  after_action_ref: null
+  control_refs: []
+  note: Broker PR 434 fixed publication with an updated protected base while
+    verifying attribution on new source commits. Publishing updated the original
+    PR 433 without a force push. Exact-head checks and review passed, and the
+    merged tree matched the reviewed source. The Console readiness feedback
+    remains open.
+follow_up:
+  owner_repo: governance-operations-console
+  due_on: '2026-12-06'
+  note: Show when the branch needs the latest protected base before offering Merge
+    Source. Rehearse a behind branch and a current branch through the Work Session
+    and retain exact-head approval and checks for refreshed source.

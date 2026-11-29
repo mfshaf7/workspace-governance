@@ -7,7 +7,7 @@ summary: Changing applicability in an editable Technical Plan replaced saved acc
   rules or lifecycle details with null. Returning to the previous option showed empty
   inputs.
 regression_of: null
-status: triaged
+status: closed
 source_type: manual
 scope:
   related_repos:
@@ -29,12 +29,23 @@ signals:
   source_refs:
   - 'conversation: operator reported missing Access and execution notes after switching
     the option back'
+  - https://github.com/mfshaf7/governance-operations-console/pull/193
+  - https://github.com/mfshaf7/operator-orchestration-service/pull/427
 resolution:
   after_action_ref: null
-  control_refs: []
-  note: null
+  control_refs:
+  - owner_repo: governance-operations-console
+    path: governance-operations-console/tests/browser/technical-plan-workspace.spec.mjs
+    type: test
+    note: Exercises populated access and recovery options, draft persistence and restoration
+      in the Technical Plan editor.
+  - owner_repo: operator-orchestration-service
+    path: operator-orchestration-service/test/saved-work.test.js
+    type: test
+    note: Verifies the exact private draft payload survives owner storage and readback.
+  note: The live release includes the Console and Broker fixes. Inactive inputs stay
+    in the private draft and reappear when the operator restores the option.
 follow_up:
-  owner_repo: workspace-governance
-  due_on: '2026-11-28'
-  note: Review and approve the strongest durable control before treating this lesson
-    as closed.
+  owner_repo: null
+  due_on: null
+  note: null
