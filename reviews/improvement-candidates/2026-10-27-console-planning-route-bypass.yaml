@@ -647,6 +647,25 @@ signals:
   - repo://governance-operations-console/src/domain-workspaces/delivery/presentation/workflows/work-design/artifacts/context-brief/work-design-context-finalize-requirements.ts
   - repo://operator-orchestration-service/src/work-design/service.js
   - repo://workspace-governance/skills-src/project-delivery-operator/SKILL.md
+- id: prototype-source-editor-entry-skipped
+  title: The prepared Console editor was bypassed during Prototype integration
+  trigger: repeated-operator-friction
+  failure_classes:
+  - workflow-doctrine-gap
+  finding: On 2026-11-28 the agent opened and prepared the live Work Session for ART 1395 through 1398,
+    then edited the Console repository directly in its Gary worktree. It checked the author
+    identity and repository scope but did not try the existing visible Edit or import files
+    action before editing. The operator noticed the missing walkthrough. The later live check
+    opened the editor and observed its expected dirty-worktree refusal caused by the direct
+    edits. The operator explicitly allowed direct editing for this batch and requested the
+    Console for the next work. Open and verify the native editor against the exact source scope
+    before the next edit. Report any genuine unsupported owner path or editor limitation before
+    using an engineering fallback. No product defect, new gate or new ART work follows from
+    this signal.
+  source_refs:
+  - 'conversation: operator allowed direct editing for this batch and requested visible Console editing on the next work'
+  - openproject://work_packages/1395
+  - repo://governance-operations-console/docs/product/source-editor-and-import.md
 resolution:
   after_action_ref: null
   control_refs: []
