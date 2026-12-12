@@ -6,7 +6,7 @@ owner_repo: platform-engineering
 summary: Repeated workstation memory pain exposed a long-lived development compiler in the everyday Console service.
   Separate normal serving from editing and validate whole-host memory behavior.
 regression_of: null
-status: accepted
+status: closed
 source_type: conversation
 scope:
   related_repos:
@@ -251,23 +251,12 @@ resolution:
     restart advice when the same symptoms recur; no hardware diagnosis is a
     prerequisite for healthy Console work.
 
-    '
+    Reviewed 2026-12-12. The measured standalone runtime and supported recovery
+    procedure are delivered. The current Platform runbook explicitly classifies a
+    retained shared snapshot as operator-required, and the observed assisted
+    recovery matches that boundary. Retire the old follow-up for that case and
+    keep this record as the linked operating evidence and incident history.'
 follow_up:
-  owner_repo: platform-engineering
-  due_on: '2026-12-06'
-  note: Review the recorded snapshot-retention stop against the existing one-attempt recovery contract
-    and determine which incident conditions are supported automatically. Preserve the genuine assisted-recovery
-    result and qualify unattended replacement separately. Propose an owner repair only if the existing
-    contract and actual consumers prove a violation; no new repair is approved by this record update.
-    Do not inject corruption, weaken failed- attempt latching, block healthy Console work or require a
-    RAM diagnosis to manufacture proof. Keep this candidate accepted while that operating limitation remains
-    unresolved. Reviewed 2026-11-07 for register-batch publication. Source delivery of the bounded standalone
-    runtime remains evidenced; the recorded containerd snapshot-retention case still proves assisted recovery
-    only. No fresh unattended corruption/replacement proof exists, so status and that limitation remain
-    unchanged. Preserve the existing no-injection/no-speculative-repair restrictions. Rechecked 2026-11-22.
-    The normal frontend was active at approximately 113 MiB with zero automatic restarts and the recorded
-    3 GiB high, 4 GiB maximum, and 1 GiB swap limits. The current integrity runner and operator runbook
-    explicitly classify a retained shared unpacked snapshot as operator-required. The recorded incident
-    is consistent with that guard and still provides assisted recovery evidence. At the 2026-12-06 owner
-    review, check newly observed eligible incidents for unattended replacement evidence and revise the
-    operating limit only if a native result supports it. Keep the candidate accepted.
+  owner_repo: null
+  due_on: null
+  note: null
