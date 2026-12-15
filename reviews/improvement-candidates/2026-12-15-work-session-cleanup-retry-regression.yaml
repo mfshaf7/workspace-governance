@@ -1,0 +1,71 @@
+schema_version: 1
+id: 2026-12-15-work-session-cleanup-retry-regression
+title: Make work session cleanup safe to retry and preserve every valid receipt
+recorded_on: '2026-12-15'
+owner_repo: operator-orchestration-service
+summary: The existing work close path can conflict with its own terminal records after
+  an interrupted write. A history lookup can also fail when an item has more than
+  one valid receipt. Revisit the earlier resource retirement safeguards before extending
+  automated cleanup.
+regression_of: workspace-governance/reviews/improvement-candidates/2026-08-23-work-session-resource-retirement-regression.yaml
+status: closed
+source_type: machine-audit
+scope:
+  related_repos:
+  - operator-orchestration-service
+  - workspace-governance
+  - governance-operations-console
+  related_products: []
+  related_components: []
+  change_classes:
+  - source-behavior
+signals:
+- id: machine-visible-workflow-drift
+  title: A validator, quality gate, or delivery read model exposed a workflow or doctrine
+    miss that should stop normal execution.
+  trigger: closed-lesson-regression
+  failure_classes:
+  - learning-closure-regression
+  - workflow-doctrine-gap
+  finding: In memory, failing the receipt write after saving the terminal manifest
+    caused a conflicting generation on retry. Failing session removal after saving
+    the receipt caused a digest mismatch. With Git reads simulated, an unlisted existing
+    path and a failed local ref query could be classified as removed, and a previously
+    removed remote branch could be eligible again. Read-only lookups of 13 live items
+    with multiple receipts returned HTTP 500. These observations establish retry and
+    read failures. No loss of user data was demonstrated.
+  source_refs:
+  - operator-orchestration-service/src/delivery-art/work-session-resource-retirement-controller.js
+  - operator-orchestration-service/src/delivery-art/work-session-store.js
+  - operator-orchestration-service/src/delivery-art/work-session-cli-adapters.js
+  - workspace-governance/docs/delivery-art-operator-path.md
+  - machine-audit:2026-12-15 in-memory interruption and ownership checks at 93784da9fe90
+    and read-only work session history checks
+resolution:
+  after_action_ref: null
+  control_refs:
+  - type: workflow
+    path: operator-orchestration-service/src/delivery-art/work-session-controller.js
+    owner_repo: operator-orchestration-service
+    note: Reuse terminal evidence on retry. Return every verified closed session for a historical alias and keep mutations bound to one session.
+  - type: workflow
+    path: operator-orchestration-service/src/delivery-art/resource-retirement-attempt.js
+    owner_repo: operator-orchestration-service
+    note: Persist attempts before destructive operations. Reconcile absence and preserve a present resource on uncertain retries.
+  - type: validator
+    path: operator-orchestration-service/test/delivery-art-work-session-resource-retirement.test.js
+    owner_repo: operator-orchestration-service
+    note: Real Git tests protect changed heads, ambiguous ownership, ignored files and recreated resources after interrupted cleanup.
+  - type: doc
+    path: governance-operations-console/docs/product/delivery-execution-work-sessions.md
+    owner_repo: governance-operations-console
+    note: Explain read-only session history and individual outcomes for completed work.
+  note: >-
+    Close the regression through the broker and Console controls. Local tests
+    cover interrupted persistence, repeated close, partial reviews and multiple
+    sessions. Keep historical exceptions intact. Verify the running composition
+    separately after activation.
+follow_up:
+  owner_repo: null
+  due_on: null
+  note: null
