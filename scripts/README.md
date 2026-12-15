@@ -16,7 +16,10 @@
 - `audit_stale_content.py`
   - audits active documentation against the contract vocabulary and repo-rule
     forbidden ownership language
-  - also fails active Git-tracked markdown docs outside `workspace-root/` when
+  - checks tracked Markdown and non-ignored drafts once per repository. Skips
+    ignored evidence copies, linked files and archived records. A missing Git
+    checkout fails the audit. Tracked docs under ignored paths still count.
+  - also fails active Markdown docs outside `workspace-root/` when
     they use local filesystem navigation links to `/home/mfshaf7/projects/...`
 - `check_remote_alignment.py`
   - checks whether local active repos are aligned, ahead, behind, or diverged

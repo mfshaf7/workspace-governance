@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import argparse
+import os
 import re
+import subprocess
 from pathlib import Path
 
 from contracts_lib import active_repo_names, load_contracts
@@ -19,11 +21,21 @@ LOCAL_LINK_ALLOWED_PREFIXES = ("workspace-root/",)
 
 
 def iter_markdown_files(repo_root: Path):
-    for path in repo_root.rglob("*.md"):
-        path_str = str(path)
-        if any(marker in path_str for marker in DEFAULT_EXCLUDES):
+    # Ask the repository which paths are active. An ignored proof may itself
+    # contain a whole checkout. Tracked docs under an ignored prefix still count.
+    if not (repo_root / ".git").exists():
+        raise ValueError(f"missing Git checkout for stale-content audit: {repo_root}")
+    files = subprocess.check_output(
+        ["git", "-C", str(repo_root), "ls-files", "--cached", "--others",
+         "--exclude-standard", "-z", "--", "*.md"]
+    )
+    root = repo_root.resolve()
+    for name in dict.fromkeys(os.fsdecode(files).split("\0")):
+        if not name or any(marker in "/" + name for marker in DEFAULT_EXCLUDES):
             continue
-        yield path
+        path = repo_root / name
+        if path.is_file() and path.resolve() == root / name:
+            yield path
 
 
 def resolve_contract_repo(workspace_root: Path) -> Path:
@@ -72,24 +84,35 @@ def main() -> int:
     repo_rules = contracts["repo_rules"]
     selected_repo_names = set(args.repo_names or [])
 
+    active = set(active_repo_names(contracts))
+    patterns = {}
     for entry in retired_terms:
         pattern = re.compile(entry["pattern"])
         for repo_name in entry["repo_names"]:
-            if selected_repo_names and repo_name not in selected_repo_names:
-                continue
-            repo_root = resolve_repo_root(workspace_root, repo_name, contract_repo)
-            if not repo_root.exists():
-                errors.append(f"missing repo for stale-content audit: {repo_root}")
-                continue
+            patterns.setdefault(repo_name, []).append((entry, pattern))
+
+    for repo_name in sorted(active | patterns.keys()):
+        if selected_repo_names and repo_name not in selected_repo_names:
+            continue
+        repo_root = resolve_repo_root(workspace_root, repo_name, contract_repo)
+        try:
             for path in iter_markdown_files(repo_root):
-                path_str = str(path)
-                if any(marker in path_str for marker in entry.get("exclude_paths", [])):
-                    continue
                 text = path.read_text()
-                if pattern.search(text):
-                    errors.append(
-                        f"{path}: found stale-content pattern for retired term {entry['id']!r} matching /{entry['pattern']}/"
-                    )
+                for entry, pattern in patterns.get(repo_name, []):
+                    if any(marker in str(path) for marker in entry.get("exclude_paths", [])):
+                        continue
+                    if pattern.search(text):
+                        errors.append(
+                            f"{path}: found stale-content pattern for retired term {entry['id']!r} matching /{entry['pattern']}/"
+                        )
+                rel_path = path.relative_to(repo_root).as_posix()
+                if repo_name in active and not rel_path.startswith(LOCAL_LINK_ALLOWED_PREFIXES):
+                    for match in LOCAL_WORKSPACE_MARKDOWN_LINK_RE.finditer(text):
+                        errors.append(
+                            f"{path}: active docs outside workspace-root must not use local filesystem markdown links: {match.group(1)!r}"
+                        )
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            errors.append(f"cannot audit active docs in {repo_root}: {exc}")
 
     for repo_name, rule in repo_rules.items():
         if selected_repo_names and repo_name not in selected_repo_names:
@@ -100,7 +123,7 @@ def main() -> int:
             ("AGENTS.md", rule["forbidden_patterns"]["agents"]),
         ):
             path = repo_root / filename
-            if not path.exists():
+            if not path.is_file() or path.is_symlink():
                 errors.append(f"missing ownership doc for stale-content audit: {path}")
                 continue
             text = path.read_text()
@@ -110,23 +133,6 @@ def main() -> int:
                     errors.append(
                         f"{path}: found repo-rule stale-content pattern matching /{pattern_text}/"
                     )
-
-    for repo_name in active_repo_names(contracts):
-        if selected_repo_names and repo_name not in selected_repo_names:
-            continue
-        repo_root = resolve_repo_root(workspace_root, repo_name, contract_repo)
-        if not repo_root.exists():
-            errors.append(f"missing repo for stale-content audit: {repo_root}")
-            continue
-        for path in iter_markdown_files(repo_root):
-            rel_path = path.relative_to(repo_root).as_posix()
-            if rel_path.startswith(LOCAL_LINK_ALLOWED_PREFIXES):
-                continue
-            text = path.read_text()
-            for match in LOCAL_WORKSPACE_MARKDOWN_LINK_RE.finditer(text):
-                errors.append(
-                    f"{path}: active git-tracked docs outside workspace-root must not use local filesystem markdown links: {match.group(1)!r}"
-                )
 
     if errors:
         raise SystemExit("\n".join(errors))
