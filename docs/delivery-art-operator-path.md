@@ -984,6 +984,26 @@ generated compatibility projection. Direct artifact commands remain available
 for recovery and contract verification rather than ordinary operator work.
 Review Packet v1 remains compatibility-only.
 
+**Archived development reviews.** In dev-integration, a completed session
+can retain its history even when detailed final review is unsupported.
+This is limited to a finalized review bound through its work start to an
+immutable v3 plan with the original four fields on every handoff
+(`producer`, `consumer`, `artifact`, `acceptance`). The plan, review and
+closed session must predate 2026-09-30T09:10:07Z. The
+[original contract](https://github.com/mfshaf7/workspace-governance/commit/8e90eb3)
+allowed this shape. [Change 210](https://github.com/mfshaf7/workspace-governance/pull/210)
+added six required handoff fields under the same version. Only those
+missing fields qualify, with matching identity, coverage, custody, digests
+and scope. Other failures remain visible. This exception covers only the
+closed review display and its child link summary.
+
+Keep the original evidence. Never reconstruct missing fields or use this
+classification for authorization, readiness, closeout or a new start.
+The historical read and active session rules above still apply. Remove
+this development exception when the associated pre-release history is
+retired. Released customer data follows its own compatibility and migration
+commitments.
+
 Broker-owned normal ART surfaces:
 
 - session bootstrap and workflow health

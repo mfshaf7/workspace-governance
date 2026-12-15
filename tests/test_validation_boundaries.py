@@ -142,6 +142,12 @@ class ValidationModeContractTests(unittest.TestCase):
         defect_handling = routing["landing_and_review_policy"]["defect_handling"]
         defect_text = "\n".join(defect_handling)
 
+        self.assertIn("archived development", defect_text)
+        self.assertIn("supported legacy", defect_text)
+        for skill in ("troubleshooting-preflight", "contract-drift-check"):
+            text = (REPO_ROOT / "skills-src" / skill / "SKILL.md").read_text()
+            self.assertIn("docs/troubleshooting-preflight.md", text)
+            self.assertIn("Check support for the operation", text)
         self.assertIn("Before creating a Defect, prove", defect_text)
         self.assertIn("correct, reopen, or continue", defect_text)
         self.assertIn("one defect identity", defect_text)

@@ -294,6 +294,12 @@ work_home_routing:
           - authoritative record reference
           - validation or readback evidence
     defect_handling:
+      - Before reporting a defect, establish support for the exact operation
+        using docs/troubleshooting-preflight.md. Distinguish current and
+        supported legacy obligations from explicitly archived development
+        or retired behavior. Never infer scope from age or version alone.
+        Preserve access, integrity, availability and active dependency
+        failures. Investigate unknown scope before classification.
       - Before creating a Defect, prove the concrete observed behavior, the
         exact contract or accepted outcome it violates, and the preflight or
         minimal reproduction that rules out a missing prerequisite, approval,

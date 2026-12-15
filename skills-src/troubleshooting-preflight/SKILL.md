@@ -31,6 +31,12 @@ Use this skill when the root cause is still unproven.
    - if a reference is not proven from the authoritative source for that
      layer, state that it is unverified instead of using it as fact
 5. Prove contract truth:
+   - Apply “Check support for the operation” in `docs/troubleshooting-preflight.md`.
+     Match the exact operation, producer and evidence to current, supported
+     legacy, archived development or retired scope. Check a supported example.
+     Unknown scope requires investigation. Preserve access, integrity and
+     availability failures. Report a proven unsupported detail once if useful,
+     without proposing a retry or defect for that limitation.
    - writable fields
    - allowed values
    - supported mutation shape
