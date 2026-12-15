@@ -17,6 +17,17 @@ Use this skill when the task is an audit, review, or consistency check.
 - `docs/instruction-and-skill-governance.md`
 - `scripts/README.md`
 
+## Establish support before reporting drift
+
+Apply “Check support for the operation” in the governance repo’s
+`docs/troubleshooting-preflight.md`. Compare the producer contract, current promise
+and failing operation. Distinguish current and supported legacy violations
+from explicitly archived development or retired behavior. Age or version
+alone is insufficient. Check a supported example. Report unexplained
+differences as unverified and keep broken active dependencies, access,
+availability and integrity failures visible. Do not count a documented
+unsupported detail as drift or propose changing its original evidence.
+
 ## Run
 
 ```bash

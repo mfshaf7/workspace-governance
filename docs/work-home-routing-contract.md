@@ -68,6 +68,11 @@ boundaries.
 contract or outcome. It is not a container for every repository, reviewer, or
 repair step involved in restoring one failed outcome.
 
+Check [support for this operation](troubleshooting-preflight.md#check-support-for-the-operation)
+before reporting a failure. A documented, unsupported development detail
+alone does not warrant a Defect. A broken supported read or a current
+dependency on that detail still requires investigation.
+
 Before creating a Defect:
 
 1. State the expected behavior and the exact contract or accepted outcome.

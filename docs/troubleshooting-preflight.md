@@ -91,6 +91,34 @@ After preflight and live truth are proven, check the declared interface:
 If the contract already says the operation is not allowed, stop calling it an
 adapter mystery.
 
+### Check support for the operation
+
+Before reporting a defect, match the failing operation, environment, record
+origin and format to the owning contract. Check the saved evidence and run
+the same read on a supported example. Record which expectation applies.
+
+| Scope | How to treat the result |
+| --- | --- |
+| Current | Test the current contract. A proven violation is actionable. |
+| Supported legacy | Test the promised read, continuation or migration. A failure of that promise is actionable. |
+| Archived development | Only a documented pre-release operation is unsupported. Keep its evidence intact and describe the limitation once when relevant. |
+| Retired | Require an explicit withdrawal. Investigate any current dependency that still requires the retired behavior. |
+
+A date, closed status, old schema number or validation error alone proves
+none of these. If scope is uncertain, report what is unverified and check
+the producer revision, original contract and exact failing fields. Keep
+authorization failures, missing or altered evidence, service failures and
+affected supported workflows visible separately. Never count archived work
+as a passed check or suppress a real failure in a mixed result. Do not file
+a defect, propose a repair or retry a known unsupported operation solely
+because it fails current validation.
+
+Use the [Delivery review boundary](delivery-art-operator-path.md#compatibility-boundary)
+for closed sessions. Do not apply it to other data or released customer
+records. When a format changes, document the affected operations and the
+supported upgrade path before changing validation. Use a distinct version
+for incompatible changes.
+
 ## Code Truth
 
 Inspect code only after the earlier layers are proven:
