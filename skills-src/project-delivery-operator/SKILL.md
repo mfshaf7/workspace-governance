@@ -539,6 +539,10 @@ activation items land.
    - before merge, the packet must include the PR URL when applicable, changed
      surfaces with explanations, test results, validation results, rollback
      boundary, and one `acceptance_mapping` entry per covered work item
+   - for changed behavior or tests, apply “Check changed behavior and tests”
+     in `source-implementation-operator` to the reviewed revision. Record
+     outcomes, relevant failure evidence, coverage removed and limits in
+     existing validation evidence. Preserve non-source evidence paths.
    - before merge, fetch the PR base and run the local command or command set
      that is CI-equivalent for the changed surface; when required CI uses a
      base-aware validator, use the same base-ref shape after fetching the base,

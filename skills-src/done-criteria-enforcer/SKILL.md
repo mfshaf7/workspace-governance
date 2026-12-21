@@ -73,6 +73,11 @@ Before telling the operator that a restart is safe or recommended:
   masquerade as source work
 - post-landing branch and worktree cleanup is complete for source-backed work,
   and the exact owner-repo cleanup check passes before final completion is reported
+- for changed behavior or tests, use “Check changed behavior and tests” in
+  `source-implementation-operator`. Confirm the observable result, rejection
+  reason and protected state where relevant, before/after proof or explicit
+  limits for repairs, and the reason for any lost coverage. A passing scan
+  alone cannot prove behavior. Unrelated historical tests stay outside scope.
 - validation ran at the owning layer
 - docs changed when behavior or ownership changed
 - one primary operator instruction surface exists when operator workflow shape changed

@@ -31,6 +31,18 @@ evidence_by_change_class:
       - expiry or follow-up owner
       - governing follow-up reference
 
+test_review:
+  scope: changed_behavior_and_tests
+  procedure: docs/pull-request-review-and-automation.md#reviewing-changed-tests
+  evidence:
+    - observable_outcome
+    - protected_state_when_applicable
+    - specific_rejection_when_applicable
+    - regression_before_and_after_or_documented_limit
+    - distinct_coverage_and_retirement_reason
+  source_text_alone_proves_behavior: false
+  historical_sweep_required: false
+
 application_verification:
   owner_repo: workspace-governance
   principle: Governance and source-integrity validation remain independent of application

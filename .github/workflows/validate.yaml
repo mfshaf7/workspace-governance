@@ -12,6 +12,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -25,6 +28,23 @@ jobs:
 
       - name: Install validation dependencies
         run: pip install -r requirements.txt
+
+      - name: Prepare the test review parser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/test-review" --ignore-scripts --no-audit --no-fund --no-save https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz
+          compiler="$RUNNER_TEMP/test-review/node_modules/typescript/lib/typescript.js"
+          test -f "$compiler"
+          echo "TEST_REVIEW_TYPESCRIPT=$compiler" >> "$GITHUB_ENV"
+
+      - name: Review changed test assertions
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          REVIEWED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 skills-src/source-implementation-operator/scripts/review_assertions.py \
+            --repo-root . --against-ref "$BASE" --head "$REVIEWED_HEAD" \
+            --typescript "$TEST_REVIEW_TYPESCRIPT"
 
       - name: Validate repo structure
         run: python3 scripts/validate_repo_structure.py --repo-root .

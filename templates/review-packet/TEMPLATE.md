@@ -17,6 +17,7 @@
 ## Validation Evidence
 
 - Tests, when applicable (leave empty instead of inventing a result):
+- For behavior or test changes, what would fail, what proved it, and what coverage changed or remains unverified?
 - Linters or validators:
 - Live checks:
 - Security or trust-boundary review:

@@ -70,6 +70,7 @@ python3 scripts/validate_pull_request_controls.py --workspace-root /home/mfshaf7
 6. Fill the Review Packet with `open_pr` evidence, changed-surface
    explanations, applicable tests, mandatory validations, rollback boundary,
    and item-level completion mapping.
+   For code or test changes, [review the affected tests](#reviewing-changed-tests).
 7. Fetch the PR base and run the local command or command set that is
    CI-equivalent for the changed surface before merge. If CI runs a validator
    with a base ref, such as `--against-ref origin/main`, the local proof must
@@ -152,6 +153,73 @@ do not pretend it followed the PR path.
 The Review Packet template lives at:
 
 - `templates/review-packet/TEMPLATE.md`
+
+## Reviewing changed tests
+
+For maintenance and ART changes, start with the behavior being changed. Review
+the affected existing tests even when the patch only changes production code.
+Use the evidence section already in the PR or Review Packet. Related cases may
+share an explanation. Leave unrelated historical tests alone.
+
+1. Describe an observable outcome and a mistake the test would catch. Reuse
+   existing coverage when it proves that outcome. Check the actual returned
+   values, persisted state, or user interaction at the layer making the claim.
+   For example, two pages can both have 25 rows and still repeat a record.
+   Compare the ordered IDs against the expected records across the boundary.
+2. Exercise a real decision with controlled inputs. Fixtures can isolate a
+   dependency. A mock returning the expected decision only proves the mock.
+   Source and configuration checks can prove a packaging rule. Claims about
+   runtime behavior require execution. Keep manual or live proof separate.
+3. For a refusal, supply otherwise valid inputs and verify the specific reason
+   the contract promises. Prefer a stable code over exact prose. If an operation
+   must leave state intact, inspect the protected state or external calls after
+   the refusal. Check an allowed case where a blanket refusal would also pass.
+4. For a repair, demonstrate the test failing for the intended reason before
+   the fix and passing after it. A disposable copy with a controlled fault is
+   suitable when the old version cannot run. Never damage live state. If this
+   is unsafe or unavailable, record the precise limit and alternative evidence.
+   Keep any required unverified result open.
+5. Explain distinct coverage and identify any test removed, skipped or weakened
+   and its replacement or the reason it no longer applies. A quiet repository,
+   a large suite or a passing command alone tells us little about relevance.
+   Documentation or setup work without a behavior change uses the applicable
+   owner checks. Do not manufacture a test to meet a count.
+
+### Running the changed-test check
+
+From the owner checkout, use the installed source implementation skill and the
+actual fetched PR base. Run first on the working copy, then on the exact reviewed
+commit. The example uses the trusted Console compiler already installed in the
+workspace. Omit the compiler option for Python-only changes.
+
+```bash
+checker="$HOME/.codex/skills/source-implementation-operator/scripts/review_assertions.py"
+compiler="$HOME/projects/governance-operations-console/node_modules/typescript/lib/typescript.js"
+python3 "$checker" --repo-root . --against-ref origin/main --typescript "$compiler"
+python3 "$checker" --repo-root . --against-ref origin/main --typescript "$compiler" --head HEAD
+```
+
+The first command includes staged, unstaged and untracked files. The second
+reads the specified commit even if local files differ. Neither executes the
+tests. Use trusted tools outside the proposed change. Review custom test
+locations, unsupported frameworks, skipped cases and helper changes directly.
+The checker recognizes common test directories, file names and browser scripts
+in Python, JavaScript and TypeScript. It cannot determine what a feature promises.
+
+- Exit 1 flags errors such as a constant passing assertion or an unawaited
+  asynchronous check. Resolve the finding and rerun.
+- Exit 2 means inspection could not finish. Correct the base, parser or input
+  problem before reporting a successful check.
+- Exit 0 can include review notes. Check the affected code and explain material
+  findings together in the existing validation evidence. A note alone does not
+  establish a defect. Zero matching files does not establish adequate coverage.
+
+The Workspace Governance validation workflow also runs the check against the
+PR base and head revisions. Other owners use the local review step unless their
+own CI explicitly includes this check.
+
+Record the actual base, revision, checks and remaining limits. Rerun after
+further edits. Continue with the owner's tests and CI-equivalent validation.
 
 ## Optional Advisory Review
 

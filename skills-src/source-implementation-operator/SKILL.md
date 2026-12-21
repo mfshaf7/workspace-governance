@@ -15,6 +15,32 @@ Use this skill before the first source mutation that is intended to land.
   owner-repo tracking decision and use the OOS maintenance source command. Do
   not invent an ART item only to obtain source identity.
 
+## Check changed behavior and tests
+
+Apply to both paths. Follow “Reviewing changed tests” in
+`workspace-governance/docs/pull-request-review-and-automation.md`. Identify
+the observable result and a fault the check would catch, including affected
+tests outside the diff. Reuse meaningful coverage. For refusals verify the
+promised reason, protected state and an allowed case where applicable. For
+repairs prove the failure and fix safely in isolation or record the precise
+limit. A source match or a mock of the decision cannot prove runtime behavior.
+
+Run this skill's `scripts/review_assertions.py` from each affected owner root
+before commit and again with `--head <reviewed SHA>` before review or merge.
+Use the fetched base and a trusted compiler outside the proposed change for
+JS/TS. Omit `--typescript` for Python-only changes.
+
+```bash
+python3 "$HOME/.codex/skills/source-implementation-operator/scripts/review_assertions.py" \
+  --repo-root . --against-ref origin/main \
+  --typescript "$HOME/projects/governance-operations-console/node_modules/typescript/lib/typescript.js"
+```
+
+Resolve errors (1) or incomplete inspection (2). Review notes can remain on a
+successful run (0). Inspect custom tests directly. Record outcomes and any
+removed or weakened coverage in existing validation evidence. Continue owner
+validation. No historical sweep or quota is required.
+
 ## Identity Boundary
 
 - Agent Gary is the source author, committer, branch pusher, and pull-request
