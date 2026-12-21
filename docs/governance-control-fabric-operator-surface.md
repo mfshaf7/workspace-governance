@@ -117,7 +117,7 @@ Required endpoint meanings:
 
 - `GET /healthz`
 - `GET /readyz`
-- `GET /v1/projections/workspace-continuity` (complete continuity, or `view=products` for a bounded product register page)
+- `GET /v1/projections/workspace-continuity` (complete continuity, `view=products` for a product page, or `view=repositories` for selected registration states)
 - `GET /v1/status`
 - `POST /v1/source-snapshots`
 - `POST /v1/validation-plans`
@@ -229,6 +229,23 @@ Runtime implementation should not start until:
 The primary runtime operator surface is:
 
 - [workspace-governance-control-fabric/docs/operations/operator-surface.md](https://github.com/mfshaf7/workspace-governance-control-fabric/blob/main/docs/operations/operator-surface.md)
+
+### Repository registration checks
+
+The authenticated continuity read accepts `view=repositories` and one to 25
+sorted, unique `key` values. Each is the lowercase SHA-256 hex digest of the
+UTF-8 workspace identifier including its `repo:` prefix. This keeps private
+names out of request URLs. A key confers no access. Authenticate the same
+reader on every request and verify current committed authority.
+
+The `workspace-repository-statuses` reply binds the exact selection, revision
+and one result per key to its projection digest. A result describes intake
+(proposed, admitted or out of scope), inventory (active, suspended or retired)
+or confirmed absence. Include the version on a match and lifecycle for
+inventory. Invalid, missing, duplicate or conflicting evidence fails the read.
+Keep installation-private decisions separate. Neither an absent record nor
+intake approval authorizes project use. No provider data, decision notes,
+product readiness, file contents or write authority are returned.
 
 ### Bounded product register reads
 
