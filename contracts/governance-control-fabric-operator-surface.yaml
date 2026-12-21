@@ -186,6 +186,13 @@ governance_control_fabric_operator_surface:
         purpose: read committed continuity, or a bounded product page with explicit query and continuation scope under the same authenticated read-only caller
         response_record_id: workspace-products-page
         mutates_authority: false
+      - endpoint_id: workspace-repository-statuses-read
+        method: GET
+        path: /v1/projections/workspace-continuity?view=repositories
+        phase_id: discover-status
+        purpose: verify selected committed registration or activation stages under the existing authenticated continuity caller
+        response_record_id: workspace-repository-statuses
+        mutates_authority: false
       - endpoint_id: product-publication-preparation
         method: GET
         path: /v1/product-publication/preparations/{product_id}
@@ -355,6 +362,16 @@ governance_control_fabric_operator_surface:
         - page
         - sources
         - records
+    - record_id: workspace-repository-statuses
+      purpose: exact committed repository registration lookup on the authenticated workspace continuity read, selected by up to 25 repository identity digests
+      minimum_fields:
+        - schema_version
+        - artifact_type
+        - projection_state
+        - authority_revision
+        - selection
+        - records
+        - projection_digest
     - record_id: workspace-products-page
       purpose: read-only bounded product register projection with explicit source and selection coverage, without publication or mutation authority
       minimum_fields:
