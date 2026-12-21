@@ -25,6 +25,7 @@ If any answer is `No`, explain why briefly.
 
 ## Validation
 
+- For behavior or test changes, what would fail, what proved it, and what coverage changed or remains unverified?
 - Repo-local validation:
 - Live workspace sync and audit:
 - Live skill install check:

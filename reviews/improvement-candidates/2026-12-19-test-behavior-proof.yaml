@@ -1,0 +1,57 @@
+schema_version: 1
+id: 2026-12-19-test-behavior-proof
+title: Check that tests detect the behavior they claim to protect
+recorded_on: '2026-12-19'
+owner_repo: workspace-governance
+summary: The owner review process recorded passing commands without establishing whether
+  a defect would fail the test.
+regression_of: null
+status: closed
+source_type: machine-audit
+scope:
+  related_repos:
+  - context-governance-gateway
+  - workspace-governance
+  - workspace-governance-control-fabric
+  related_products: []
+  related_components: []
+  change_classes:
+  - source-behavior
+signals:
+- id: machine-visible-workflow-drift
+  title: A validator, quality gate, or delivery read model exposed a workflow or doctrine
+    miss that should stop normal execution.
+  trigger: machine-visible-workflow-drift
+  failure_classes:
+  - workflow-doctrine-gap
+  finding: A paginated read repeated a record in an isolated experiment. Both page
+    lengths matched, so the original test still passed. A separate rejected write
+    passed even though the disposable store contained a new record.
+  source_refs:
+  - workspace-governance-control-fabric/tests/test_instance_records.py
+  - context-governance-gateway/tests/test_service_foundation.py
+resolution:
+  after_action_ref: null
+  control_refs:
+  - type: contract
+    path: workspace-governance/contracts/evidence-obligations.yaml
+    owner_repo: workspace-governance
+    note: Require observable behavior and explain retired coverage for the changed scope.
+  - type: validator
+    path: workspace-governance/skills-src/source-implementation-operator/scripts/review_assertions.py
+    owner_repo: workspace-governance
+    note: Inspect changed test assertions in working files and the specific reviewed commit.
+  - type: doc
+    path: workspace-governance/docs/pull-request-review-and-automation.md
+    owner_repo: workspace-governance
+    note: Review the fault and protected effects through the existing validation evidence.
+  note: >-
+    The local skills and review process address the control gap. The checker
+    distinguished a bad commit from its repaired working copy. Separate
+    isolated experiments showed the repaired tests detecting all sixteen
+    injected faults. This evidence does not certify the unreviewed tests,
+    a published workflow or live data protection.
+follow_up:
+  owner_repo: null
+  due_on: null
+  note: null
