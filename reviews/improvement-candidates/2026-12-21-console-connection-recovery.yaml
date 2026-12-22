@@ -1,0 +1,66 @@
+schema_version: 1
+id: 2026-12-21-console-connection-recovery
+title: Recover Console startup when WSL cannot open the inspection connection
+recorded_on: '2026-12-21'
+owner_repo: platform-engineering
+summary: Both bounded connection attempts can fail before image work starts. Repeated
+  supervised startup still required operator inspection after an independent healthy
+  check.
+regression_of: null
+status: closed
+source_type: manual
+scope:
+  related_repos:
+  - platform-engineering
+  related_products: []
+  related_components: []
+  change_classes:
+  - runtime-composition
+signals:
+- id: repeated-corrective-follow-up
+  title: The same workflow needed another corrective follow-up in the same task or
+    session.
+  trigger: repeated-operator-friction
+  failure_classes:
+  - workflow-doctrine-gap
+  finding: Two supervised starts on 21 December stopped before permission. WSL reported
+    allocation failures for the virtual socket. An independent check covered all 18
+    live images with no pending repairs, and both retained database volumes matched.
+    Distinguish connection loss before the helper is authorized from uncertain execution.
+    Preserve all replacement guards and the separate final confirmation.
+    After readiness at 21:38 MYT, a separate volume export also failed in the WSL
+    command. The export completed on a new attempt after temporary memory reclaim.
+    A new bridge allocation failure was logged near the time of the first attempt.
+    The exact link to that export is unconfirmed. Check both callers separately.
+    A running Console alone cannot establish that the backup succeeded.
+  source_refs:
+  - platform-engineering/products/governance-operations-console/runbooks/operate-complete-runtime.md
+  - https://github.com/mfshaf7/platform-engineering/pull/424
+  - platform-engineering/scripts/platform_checkpoint.py
+  - https://github.com/mfshaf7/platform-engineering/pull/434
+  - https://github.com/mfshaf7/security-architecture/pull/558
+resolution:
+  after_action_ref: null
+  control_refs:
+  - type: doc
+    path: platform-engineering/docs/decisions/adr/ADR-033-local-recovery-socket.md
+    owner_repo: platform-engineering
+    note: Keep verification and enrolled volume exports on the local socket. Retain separate host checks.
+  - type: validator
+    path: platform-engineering/products/governance-operations-console/scripts/test_console_artifact_recovery.py
+    owner_repo: platform-engineering
+    note: Retry before authorization only. Preserve uncertain outcomes and separate earlier incidents from confirmed health.
+  - type: validator
+    path: platform-engineering/scripts/test_local_recovery.py
+    owner_repo: platform-engineering
+    note: Reject other callers, altered bindings, unsafe paths and incomplete exports.
+  note: >-
+    The operator approved this change. Direct and isolated checks verified the real installation.
+    Two simulated disconnects before permission led to one live check in the isolated exercise.
+    Activation confirmed image health. All nine volume archives were read independently from
+    both verified backup copies. Windows host checks remain separate. A cold PC restart
+    and a recurrence of kernel allocation failure were outside this exercise.
+follow_up:
+  owner_repo: null
+  due_on: null
+  note: null

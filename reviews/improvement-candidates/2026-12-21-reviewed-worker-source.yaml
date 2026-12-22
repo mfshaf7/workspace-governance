@@ -1,0 +1,55 @@
+schema_version: 1
+id: 2026-12-21-reviewed-worker-source
+title: Check the worker build before switching the Console to a reviewed revision
+recorded_on: '2026-12-21'
+owner_repo: platform-engineering
+summary: The December 21 release updated the reviewed source while retaining a worker
+  built from the previous revision. The Console detected the difference only at final
+  readiness.
+regression_of: null
+status: triaged
+source_type: machine-audit
+scope:
+  related_repos:
+  - platform-engineering
+  - security-architecture
+  related_products: []
+  related_components: []
+  change_classes:
+  - runtime-composition
+signals:
+- id: machine-visible-workflow-drift
+  title: A validator, quality gate, or delivery read model exposed a workflow or doctrine
+    miss that should stop normal execution.
+  trigger: machine-visible-workflow-drift
+  failure_classes:
+  - workflow-doctrine-gap
+  finding: Security review 551 advanced the Fabric revision from 6c5226a to f316454.
+    The previous worker still reported 6c5226a. Review 552 corrects the image using
+    Fabric build 50803556694. Evaluate extending pre-deployment validation to compare
+    the approved worker image digest and its verified build source to the approved
+    revision before a service switch. Keep the running worker check as well.
+  source_refs:
+  - https://github.com/mfshaf7/security-architecture/pull/551
+  - https://github.com/mfshaf7/security-architecture/pull/552
+  - platform-engineering/products/governance-operations-console/scripts/console_durable_composition.py
+  - security-architecture/docs/reviews/components/2026-10-24-configurable-ai-routing.md
+  - workspace-governance-control-fabric/.github/workflows/build-image.yaml
+  - https://github.com/mfshaf7/workspace-governance-control-fabric/actions/runs/50803556694
+resolution:
+  after_action_ref: null
+  control_refs: []
+  note: >-
+    On 22 December the running worker matched the approved image, embedded revision,
+    queue and authorization. Security review 552 documents the check before a
+    switch. Platform checks the image reference format during preparation and
+    verifies the running worker later. The earlier mismatch must be caught before
+    a switch even when the image reference is valid.
+follow_up:
+  owner_repo: platform-engineering
+  due_on: '2026-12-24'
+  note: >-
+    Extend the existing Platform check to compare trusted worker build metadata
+    with the reviewed image digest and source revision before switching. Verify
+    that an older image paired with a newer revision stops the switch without
+    affecting the running service. Keep the live identity and queue checks.

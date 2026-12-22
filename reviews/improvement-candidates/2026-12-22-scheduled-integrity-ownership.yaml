@@ -1,0 +1,62 @@
+schema_version: 1
+id: 2026-12-22-scheduled-integrity-ownership
+title: Verify installation ownership in the scheduled Console recovery environment
+recorded_on: '2026-12-22'
+owner_repo: platform-engineering
+summary: The credential timer rejected a trusted installation when an isolated Linux
+  user service hid the root owner. Startup retained this failure until the installation
+  and active images were verified.
+regression_of: null
+status: closed
+source_type: manual
+scope:
+  related_repos:
+  - platform-engineering
+  related_products: []
+  related_components: []
+  change_classes:
+  - runtime-composition
+signals:
+- id: repeated-corrective-follow-up
+  title: The same workflow needed another corrective follow-up in the same task or
+    session.
+  trigger: repeated-operator-friction
+  failure_classes:
+  - workflow-doctrine-gap
+  finding: On 22 December at 14:14 MYT the scheduled service recorded unsafe ownership.
+    At 15:43 startup stopped on that record. Repeating the same Platform check with
+    NoNewPrivileges enabled and toggling only PrivateTmp on systemd 255 reproduced
+    the failure. The same directory, policy and verifier had identical inodes and
+    modes in both views. The host showed owner 0. The isolated user service mapped
+    only the login user and showed owner 65534. This differs from the separate WSL
+    connection failure. Retain both isolation and root ownership checks. Compare a
+    safe and an unsafe installation in the real scheduled path, then test supervised
+    startup. Ordinary credential renewal and a working Console do not prove this recovery
+    path.
+  source_refs:
+  - platform-engineering/products/governance-operations-console/scripts/console_artifact_recovery.py
+  - platform-engineering/products/governance-operations-console/scripts/console_complete_runtime.py
+  - platform-engineering/products/governance-operations-console/runbooks/operate-complete-runtime.md
+  - https://github.com/mfshaf7/platform-engineering/pull/433
+  - https://github.com/mfshaf7/security-architecture/pull/557
+resolution:
+  after_action_ref: null
+  control_refs:
+  - type: doc
+    path: platform-engineering/products/governance-operations-console/runbooks/operate-complete-runtime.md
+    owner_repo: platform-engineering
+    note: Compare ownership in the normal and isolated installation before relying on the timer.
+  - type: validator
+    path: platform-engineering/products/governance-operations-console/scripts/test_console_artifact_recovery.py
+    owner_repo: platform-engineering
+    note: Test a temporary readiness failure and reject missing or mismatched ownership evidence before dispatch.
+  note: >-
+    The operator approved the repair. The reviewed installation verifies root ownership
+    through the existing user manager when isolation hides it. The installed release
+    passed the isolated check with a temporary readiness signal and scratch journal.
+    The real checker verified the active image set. The credential timer and supervised
+    startup passed. The separate WSL connection issue remains outside this finding.
+follow_up:
+  owner_repo: null
+  due_on: null
+  note: null

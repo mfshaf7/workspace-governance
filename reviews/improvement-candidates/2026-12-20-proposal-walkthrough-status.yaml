@@ -1,0 +1,57 @@
+schema_version: 1
+id: 2026-12-20-proposal-walkthrough-status
+title: Reconcile the walkthrough table with installed evidence
+recorded_on: '2026-12-20'
+owner_repo: governance-operations-console
+summary: Proposal publication and the installed read checks were recorded in the detail
+  view without reconciling the eight status cells.
+regression_of: null
+status: closed
+source_type: manual
+scope:
+  related_repos:
+  - governance-operations-console
+  related_products: []
+  related_components: []
+  change_classes:
+  - source-behavior
+signals:
+- id: active-work-transition-incomplete
+  title: Active work changed phase or status without the next committed work-state,
+    evidence state, or scope transition being recorded cleanly.
+  trigger: machine-visible-workflow-drift
+  failure_classes:
+  - workflow-doctrine-gap
+  finding: The operator found the matrix still showed the pre-publication statuses.
+    Copy and navigation checks passed without comparing the row to the installed evidence.
+    Keep release qualification separate from local walkthrough evidence.
+    The earlier performance pass also compared first rows and individual request
+    durations without checking elapsed time until the totals were visible. On
+    reopening the totals finished later. Measure both milestones from one click.
+  source_refs:
+  - governance-operations-console/docs/product/walkthrough-inventory.md
+  - review:Console PR 227 installed desktop verification 2026-12-20
+  - https://github.com/mfshaf7/governance-operations-console/pull/228
+  - https://github.com/mfshaf7/governance-operations-console/pull/229
+  - https://github.com/mfshaf7/governance-operations-console/pull/231
+resolution:
+  after_action_ref: null
+  control_refs:
+  - type: doc
+    path: governance-operations-console/docs/product/walkthrough-inventory.md
+    owner_repo: governance-operations-console
+    note: Check all eight states, dates and remaining actions in the source, review and export before moving on.
+  - type: doc
+    path: governance-operations-console/docs/product/register-read-model.md
+    owner_repo: governance-operations-console
+    note: Measure both usable rows and complete totals from the same click, including a repeat opening.
+  note: >-
+    Console change 228 updated the walkthrough instructions and the Proposal read.
+    Changes 229 and 231 recorded the installed results. Five openings per version
+    showed that the median time to visible totals fell from 2045 to 1286 ms.
+    The first rows took longer, from 1028 to 1286 ms. All eight Proposal results
+    agree with the dated evidence. These results cover the local walkthrough.
+follow_up:
+  owner_repo: null
+  due_on: null
+  note: null
